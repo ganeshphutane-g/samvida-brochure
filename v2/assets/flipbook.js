@@ -600,6 +600,16 @@
     }
   });
 
+  /* --------------------------------------------------------------- print */
+
+  /* Print lays every page out at once, but only pages near the reader are
+     eager — without this the distant ones snapshot blank. */
+  window.addEventListener("beforeprint", function () {
+    Array.prototype.forEach.call(document.querySelectorAll('img[loading="lazy"]'), function (img) {
+      img.loading = "eager";
+    });
+  });
+
   /* ----------------------------------------------------------------- init */
 
   var initial = pageFromHash();

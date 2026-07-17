@@ -566,6 +566,13 @@ img { max-width: 100%; }
   color: var(--accent);
 }
 
+/* One-off: a folio line long enough to ellipsis-clip once an image rail
+   narrows the foot. Step it down rather than cut the words. */
+.folio--long span {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+}
+
 .diamond {
   display: inline-block;
   flex: none;
@@ -1672,7 +1679,13 @@ img { max-width: 100%; }
 
 /* reduce motion / print: photos stay put, tones stay */
 @media print {
-  .page-media, .page-rail, .page-inset { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  /* Force the ink. Browsers drop backgrounds when printing by default, which
+     would render the charcoal/gold/cover pages as white paper with near-white
+     type on it — i.e. blank. */
+  .face, .page, .page-media, .page-rail, .page-inset, .image-frame, .photo-label {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
 }
 
 /* ==========================================================================
@@ -1755,7 +1768,7 @@ img { max-width: 100%; }
   html, body { overflow: visible; height: auto; background: white; }
 
   .site { display: block; height: auto; }
-  .site-header, .book-controls, .book-shadow, .stack-edge, .sr-status { display: none; }
+  .site-header, .book-controls, .book-shadow, .stack-edge, .sr-status, .read-hint { display: none; }
 
   .book-stage { display: block; background: none; overflow: visible; }
   .book-stage::before, .book-stage::after { display: none; }
