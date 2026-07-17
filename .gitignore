@@ -2,3 +2,15 @@
 **/.DS_Store
 .claude/
 Thumbs.db
+
+# Client raw materials — large, never publish
+New information along with photos/
+
+# Superseded local design experiments. The shipped brochures are index.html at
+# root (v1) and the v2/ folder (v2); these stray files stay local, never committed.
+/assets/booklet.css
+/assets/booklet.js
+/assets/brochure.css
+/assets/brochure.js
+/assets/brand-fonts.css
+/assets/creative-fonts.css

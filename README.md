@@ -1,5 +1,13 @@
 # SAMVIDA — Digital Booklet Brochure
 
+> **Two versions live in this repo.**
+> **v1 (this root)** — the original booklet, published at
+> <https://ganeshphutane-g.github.io/samvida-brochure/>
+> **v2 (`/v2/` folder)** — the redesigned A4 page-flip booklet with photo-rich pages,
+> published at <https://ganeshphutane-g.github.io/samvida-brochure/v2/>
+> See [`v2/README.md`](v2/README.md) for the v2 documentation. The rest of this file
+> describes v1.
+
 An interactive, page‑turning digital brochure for **Samvida — Art Meets Engineering**
 (architecture · interior design · structural design). Built as a self‑contained
 web "flip‑book" that reads like a real booklet: drag a page corner, use the arrows,
