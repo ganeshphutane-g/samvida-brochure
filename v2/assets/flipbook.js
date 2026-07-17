@@ -102,8 +102,11 @@
     }
     stageW = rect.width;
     stageH = rect.height;
-    var pad2 = 0.94; /* breathing room around the book */
     var nextMode = stageW / stageH >= 1.1 ? "spread" : "single";
+    /* A spread can afford breathing room; a phone cannot. On a narrow screen the
+       page is width-bound, so claim nearly all of it — every percent here is
+       real millimetres of type before the reader has to zoom. */
+    var pad2 = nextMode === "single" ? 0.985 : 0.94;
     var w = nextMode === "spread" ? PW * 2 : PW;
     var nextScale = Math.min((stageW * pad2) / w, (stageH * pad2) / PH);
 
@@ -420,7 +423,9 @@
       panX: panX,
       panY: panY,
       moved: false,
-      face: event.target.closest(".face")
+      /* anywhere on the leaf stack counts: a tap can land on .face, on a bare
+         .sheet (where the facing leaf is turned away), or on .book itself */
+      inBook: Boolean(event.target.closest(".book"))
     };
     if (zoom > 1) {
       stage.classList.add("is-panning");
@@ -448,7 +453,7 @@
     var cx = event.clientX;
     var cy = event.clientY;
     var pType = pointer.type;
-    var face = pointer.face;
+    var inBook = pointer.inBook;
     var moved = pointer.moved;
     pointer = null;
     lastPointerType = pType;
@@ -484,17 +489,16 @@
 
     lastTap = { time: now, x: cx, y: cy };
 
-    /* defer the turn so a double-tap / double-click can promote it to a zoom.
-       Single page fills the stage, so read direction from the tapped half;
-       in a spread the front face is the right page and the back the left. */
-    if (zoom === 1 && face) {
-      var dir;
-      if (mode === "single") {
-        var srect = stage.getBoundingClientRect();
-        dir = cx >= srect.left + srect.width / 2 ? next : prev;
-      } else {
-        dir = face.classList.contains("front") ? next : prev;
-      }
+    /* Defer the turn so a double-tap / double-click can promote it to a zoom.
+       Direction always comes from which half of the stage was tapped: the book
+       is centred, so in a spread the spine sits on the centre line (left half =
+       verso = back, right half = recto = forward), and a lone page (cover, back
+       cover, or any page in single mode) is centred on that same line. Reading
+       position rather than the hit element means a tap that lands on a bare
+       .sheet instead of a .face still turns. */
+    if (zoom === 1 && inBook) {
+      var srect = stage.getBoundingClientRect();
+      var dir = cx >= srect.left + srect.width / 2 ? next : prev;
       clearTapTurn();
       tapTimer = window.setTimeout(function () { tapTimer = null; dir(); }, DOUBLE_MS);
     }
@@ -613,6 +617,19 @@
   window.addEventListener("load", measure);
 
   measure();
+
+  /* Touch readers meet a scaled-down A4 page, so surface the zoom gesture once.
+     Clears itself on the first touch or after a few seconds. */
+  var readHint = document.getElementById("readHint");
+  if (readHint && window.matchMedia("(pointer: coarse)").matches) {
+    var hideHint = function () {
+      readHint.classList.remove("is-on");
+      stage.removeEventListener("pointerdown", hideHint);
+    };
+    readHint.classList.add("is-on");
+    window.setTimeout(hideHint, 4600);
+    stage.addEventListener("pointerdown", hideHint);
+  }
 
   if (!reducedMotion.matches) {
     book.classList.add("is-arriving");
